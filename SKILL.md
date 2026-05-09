@@ -1,6 +1,6 @@
 ---
 name: deep-research
-version: 1.0
+version: 1.1
 description: Iterative, source-backed deep research skill. Decomposes any topic into sub-goals, dispatches parallel sub-agents to investigate the open web, refines its plan across waves until convergence, then returns a structured, citation-dense report inline.
 license: MIT
 ---
@@ -34,25 +34,25 @@ Produce a comprehensive, structured, citation-dense research report that:
 
 ## Trigger behavior
 
-When invoked, ask exactly one batched clarifier and wait for the user's reply:
+When invoked:
 
-> To start, give me four things:
->
-> 1. **Topic / question** — what to research, in your own words
-> 2. **Scope** — broad survey or narrow drill-down
-> 3. **Audience / use** — decision-making, learning, writing, due-diligence, etc.
-> 4. **Recency cutoff** — last 6 months, last 2 years, all-time, etc.
+1. If args contain a topic string (free text, URL, question), bind it as `topic` and proceed.
+2. If args are empty, ask one short question — "What do you want to research?" — wait for the reply, and bind it as `topic`.
 
-If the user replies with only the topic, apply defaults: scope = `broad survey`, audience = `general informed reader`, recency = `all-time`, and proceed.
+Then infer `scope`, `audience`, and `recency` from the topic and announce the inferred framing in one line before kicking off research:
 
-If the topic is still ambiguous after the reply, ask one more targeted clarifying question. Do not ask more than two clarifying rounds total.
+> Treating this as a [broad survey | narrow drill-down] on <topic shorthand>, audience <audience>, recency <cutoff>. Starting research — interrupt to adjust.
+
+If the topic is too ambiguous to infer framing confidently (e.g., a bare URL with no stated angle, a single noun, no clear research question), ask one targeted clarifier covering the single most-decisive missing piece — usually the angle or question. Maximum one such clarifier.
 
 If the topic falls into a refusal category (rule 7), state the refusal and stop.
 
+Static fallback for the optional fields, used only if inference is uncertain and clarification was skipped: scope = `broad survey`, audience = `general informed reader`, recency = `all-time`.
+
 ## Input contract
 
-- Required: `topic` (free text).
-- Optional: `scope`, `audience`, `recency`. All have safe defaults.
+- `topic` (required, free text) — accepted inline via skill args. If args are empty, the skill asks once to elicit it.
+- `scope`, `audience`, `recency` — optional. Inferred by the controller from the topic and announced in one line before research begins. Static fallback if inference is uncertain: scope = `broad survey`, audience = `general informed reader`, recency = `all-time`.
 
 No other inputs.
 
@@ -73,9 +73,13 @@ When sources conflict, the higher tier wins. Conflicts are surfaced in the repor
 
 Research is a phased agentic loop. Each phase gates the next. Do not skip ahead.
 
-### Phase 0 — Disambiguate
+### Phase 0 — Disambiguate and frame
 
-Ask the four-part clarifier above. Wait for user input. If still ambiguous, ask one more targeted clarifying question (max two rounds total).
+If `topic` is bound from args, infer `scope`, `audience`, and `recency` from it and announce the framing in one line, then proceed.
+
+If `topic` is empty, ask "What do you want to research?", wait for the reply, bind it as `topic`, then infer framing.
+
+If the topic is too ambiguous to infer framing confidently, ask one targeted clarifier on the single most-decisive missing piece. Maximum one such clarifier.
 
 If the topic is in a refusal category, state the refusal and stop.
 
@@ -250,3 +254,4 @@ When in doubt during the loop, apply this priority order:
 ## Skill version notes
 
 - **v1.0** — initial release. Inline output only. Subagent-driven, convergence-stopped, triangulated, footnoted citations. General-purpose domain. Free-web-only sourcing.
+- **v1.1** — accept `topic` inline via args; controller infers `scope` / `audience` / `recency` from topic and announces framing in one line; single targeted clarifier as fallback for empty or ambiguous topics.

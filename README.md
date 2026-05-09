@@ -1,12 +1,12 @@
 # Deep Research
 
-A general-purpose deep research skill for AI agents. Decomposes any topic into sub-goals, dispatches parallel sub-agents to investigate the open web, refines its research plan across waves until convergence, and returns a structured, citation-dense report inline.
+General-purpose deep research skill for AI agents. Decompose any topic into sub-goals, dispatch parallel sub-agents to investigate open web, refine research plan across waves until convergence, return structured citation-dense report inline.
 
-Built for the [skills.sh](https://skills.sh) ecosystem — works in Claude Code, Cursor, Copilot, Cline, Windsurf, Codex, Gemini, and 30+ other agents.
+Built for [skills.sh](https://skills.sh) ecosystem — works in Claude Code, Cursor, Copilot, Cline, Windsurf, Codex, Gemini, 30+ other agents.
 
 ## What it does
 
-Produces a structured Markdown research report covering:
+Produces structured Markdown research report covering:
 
 - **TL;DR** — 3–5 bullets
 - **Scope and framing**
@@ -16,7 +16,7 @@ Produces a structured Markdown research report covering:
 - **Gaps and unknowns**
 - **Sources** — footnoted, tier-labeled
 
-Reports use Markdown footnote citations (`[^1]`) and triangulate material claims across at least two independent sources.
+Reports use Markdown footnote citations (`[^1]`), triangulate material claims across 2+ independent sources.
 
 ## Install
 
@@ -26,29 +26,24 @@ npx skills add ramit-mitra/deep-research-skill
 
 ## Usage
 
-Invoke the skill in your AI agent:
+Invoke skill in AI agent — pass topic inline:
 
 ```
-/deep-research
+/deep-research <topic or question or URL>
 ```
 
-The skill will ask:
+If invoked without args, skill asks once for topic. Then infer scope, audience, recency from topic, announce framing in one line, kick off research. Single targeted clarifier asked only when topic too ambiguous to frame confidently.
 
-1. Topic / question
-2. Scope (broad survey or narrow drill-down)
-3. Audience / use (decision-making, learning, writing, due-diligence)
-4. Recency cutoff
-
-It then runs parallel sub-agents across multiple research waves, refining its plan as evidence accumulates, and prints the final report inline.
+Skill runs parallel sub-agents across multiple research waves, refining plan as evidence accumulates, prints final report inline.
 
 ## Key principles
 
 - **Iterative agent loop** — search, read, reason, re-plan, repeat
 - **Subagent-driven** — parallel research, not single-agent linear
-- **Convergence-stopped** — stops when extra searching adds <15% novel claims for two consecutive waves, with a floor of 10 distinct sources
-- **Triangulated** — material claims need at least 2 independent sources; single-source claims are flagged
+- **Convergence-stopped** — stops when extra searching adds <15% novel claims for 2 consecutive waves, floor of 10 distinct sources
+- **Triangulated** — material claims need 2+ independent sources; single-source claims flagged
 - **Source-tier ladder** — primary docs > peer-reviewed > reputable news > industry > expert blogs > community
-- **Honest about gaps** — missing or weakly supported claims are surfaced, not hidden
+- **Honest about gaps** — missing or weakly supported claims surfaced, not hidden
 - **Refuses harmful topics** — weapons synthesis, CSAM, malware, doxxing
 
 ## Source-tier ladder
@@ -62,7 +57,7 @@ It then runs parallel sub-agents across multiple research waves, refining its pl
 | 5. Expert blogs | Practitioner posts, substacks, newsletters |
 | 6. Community | Forums, GitHub issues, HackerNews, Reddit, StackExchange |
 
-Higher tier wins on conflict. Conflicts are surfaced in Counter-evidence.
+Higher tier wins on conflict. Conflicts surfaced in Counter-evidence.
 
 ## Inspiration
 
@@ -70,7 +65,7 @@ Higher tier wins on conflict. Conflicts are surfaced in Counter-evidence.
 
 ## Supported agents
 
-Works with Claude Code, GitHub Copilot, Cursor, Cline, Windsurf, OpenAI Codex, Google Gemini, and 30+ other agents via the [skills.sh](https://skills.sh) ecosystem.
+Works with Claude Code, GitHub Copilot, Cursor, Cline, Windsurf, OpenAI Codex, Google Gemini, 30+ other agents via [skills.sh](https://skills.sh) ecosystem.
 
 ## License
 
